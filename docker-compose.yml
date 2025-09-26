@@ -1,0 +1,22 @@
+services:
+  # The Redis service for message queuing
+  redis:
+    image: "redis:alpine"
+
+  # The Flask web application service
+  web:
+    build: ./web
+    ports:
+      - "5001:5000"
+    environment:
+      - REDIS_HOST=redis
+    depends_on:
+      - redis
+
+  # The Python worker service
+  worker:
+    build: ./worker
+    environment:
+      - REDIS_HOST=redis
+    depends_on:
+      - redis
